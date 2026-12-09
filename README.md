@@ -6,6 +6,10 @@
 
 1. **计划评审台（plan review workbench）**：审批计划时，侧边栏打开整份计划原文并按 markdown 渲染，选中任意片段即可就地批注——黄色高亮 + 序号角标，右侧按顺序列出意见；可一键清空全部意见，也可让模型补一张 mermaid 示意图（活动图默认 / 时序图）；提交评论或批准并实施后工作台自动关闭。
 2. **修改基线记忆（walkthrough）**：每轮改动结束，在项目目录内写一份不入 git 的基线（walkthrough + 补丁 + 清单），并在会话头部提供浏览入口。
+<img width="2195" height="975" alt="8b83d812279b1d0a3d0775a5a0b8326165b25831d794a1d620ab04d8295c55ef" src="https://github.com/user-attachments/assets/539780e2-8ce7-4f86-8348-4af5aee20ea1" />
+<img width="1933" height="1361" alt="82a79663e100d3ebda4e4e0a8310dcc1bfb72a2b51ec5d21f4753f7caf0b77cf" src="https://github.com/user-attachments/assets/a7c7ff47-e5ec-470d-ab31-6d67d6ca56f3" />
+<img width="2545" height="1380" alt="image" src="https://github.com/user-attachments/assets/026153fd-7101-474c-95e3-0ec7e7d377b6" />
+
 
 ## 安装
 

@@ -1,0 +1,62 @@
+{
+  "name": "dsh-plan-workbench",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DSH plugin: a plan-review workbench for inline comments on a submitted plan, plus per-turn walkthrough baselines kept out of git.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-plugins",
+    "deepseek-harness",
+    "plan-mode",
+    "plan-review",
+    "inline-comments",
+    "walkthrough",
+    "cordis"
+  ],
+  "license": "MIT",
+  "author": "ToMyAF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ToMyAF/dsh-plan-workbench.git"
+  },
+  "homepage": "https://github.com/ToMyAF/dsh-plan-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/ToMyAF/dsh-plan-workbench/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "assets",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/comments.test.mjs && node test/client-load.test.mjs && node test/plan-history.test.mjs && node test/walkthrough.test.mjs && node test/router.test.mjs",
+    "check:pack": "node test/pack.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

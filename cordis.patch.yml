@@ -1,0 +1,11 @@
+- insert:
+    - id: antigravity-kit
+      name: 'dsh-plan-workbench'
+      config:
+        directory: .dsh-walkthrough
+        excludeFromGit: true
+        snapshots: false
+        maxFiles: 200
+        maxPatchBytes: 1048576
+        indexLimit: 100
+        includePrompts: true

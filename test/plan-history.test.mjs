@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 let loaded
 new Function('window', source)({ __ModuleLoader__: { load: (options) => { loaded = options } } })
-assert.equal(loaded.id, '@local/dsh-antigravity-kit')
+assert.equal(loaded.id, 'dsh-plan-workbench')
 const ak = globalThis.__dshAkInternals
 let count = 0
 const check = (condition, message) => {

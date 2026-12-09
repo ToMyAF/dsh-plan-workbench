@@ -19,7 +19,7 @@ globalThis.document = {
 new Function('window', source)(globalThis.window)
 
 assert.ok(loaded, 'module registers itself with the client loader')
-assert.equal(loaded.id, '@local/dsh-antigravity-kit')
+assert.equal(loaded.id, 'dsh-plan-workbench')
 
 const logs = { info: [], error: [], warn: [] }
 const originalInfo = console.info

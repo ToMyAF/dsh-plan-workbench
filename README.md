@@ -182,7 +182,7 @@ node test/pack.test.mjs          # 打包契约：tarball 含 assets / locale / 
 
 客户端激活时会打印两行，宿主注册路由时会打一行（`设置 → 日志`里可见）：
 
-- `[antigravity-kit] client apply { build, slots, sidebarRight, sidebarRightTabs }` — 模块加载并进入 `apply`；`build` 是打包戳（当前 `ak17`），用来判断浏览器里跑的是不是最新代码；
+- `[antigravity-kit] client apply { build, slots, sidebarRight, sidebarRightTabs }` — 模块加载并进入 `apply`；`build` 是打包戳（当前 `ak18`），用来判断浏览器里跑的是不是最新代码；
 - `[antigravity-kit] client ready [seat…#id, …]` — 已成功注册的座席清单；若某个座席注册抛错，会先打 `[antigravity-kit] seat <name> failed` 再继续注册其余座席；
 - `[antigravity-kit] studio mounted { mode, sessionId }` — 工作台真正挂载了，`mode` 是 `review` 或 `history`；
 - `[antigravity-kit] review mode workbench` — 当前打开方式（`workbench` 打开我们的工作台，`builtin` 把内置预览的地址交给内置 tab 类型）；
@@ -351,6 +351,14 @@ node test/pack.test.mjs          # 打包契约：tarball 含 assets / locale / 
 测试：`commentsAsideClass`（两种类名）与 `pinnedOf`（`'1'`/`'0'`/`undefined`/垃圾值）共 6 条断言，外加两条「展开时有 unpin 控件、折叠时有 rail」的标记断言；五个套件全绿（comments 41、client-load、plan-history 39、walkthrough、router），build `ak15`。
 
 未验证：文档没有写明客户端插件能否收到插件行 `config`，`planReviewOpen` 是否真的随加载传入 `apply(ctx, config)` 未在真机确认；默认值 `workbench` 使行为不依赖它，面板开关是等效入口。
+### 2026-12-09 第十四轮：loader id 跟随包名，修复改名后客户端静默失效（ak18）
+
+包名从 `@local/dsh-antigravity-kit` 改为 `dsh-plan-workbench` 后，宿主照常加载（`HEAD /antigravity-kit/mermaid.js` 返回 401 而不是 404），但客户端五处 slot 全部消失：`client.js` 里 `window.__ModuleLoader__.load({ id })` 仍用旧包名，与 `package.json` 的 name 不一致，工厂函数因此不被调用。对照证据是 profile 里唯一同形态的 `@hyzyn/dsh-codegraph`，它的 loader id 与包名完全相同。
+
+改动：loader id 改为 `dsh-plan-workbench`，四个 seat id 统一改成 `dsh-plan-workbench/studio|history|walkthrough|observer`，打包戳升到 `ak18`；行为逻辑一行未动。三个套件的 id 断言同步。
+
+**结论：客户端模块 id 必须等于包名，改名时 `package.json`、`cordis.patch.yml`、client loader id 三处要一起改。**
+
 ### 2026-12-09 第十三轮：历史倒排 + 「新一轮」应重新审阅计划（ak17）
 
 两处顺序与语义修正：

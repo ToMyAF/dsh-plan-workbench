@@ -18,10 +18,10 @@
  */
 
 const NS = 'antigravity-kit'
-const STUDIO_ID = '@local/dsh-antigravity-kit/studio'
-const HISTORY_ID = '@local/dsh-antigravity-kit/history'
-const WALKTHROUGH_ID = '@local/dsh-antigravity-kit/walkthrough'
-const OBSERVER_ID = '@local/dsh-antigravity-kit/observer'
+const STUDIO_ID = 'dsh-plan-workbench/studio'
+const HISTORY_ID = 'dsh-plan-workbench/history'
+const WALKTHROUGH_ID = 'dsh-plan-workbench/walkthrough'
+const OBSERVER_ID = 'dsh-plan-workbench/observer'
 const STUDIO_PATTERN = /^dsh-resource:\/\/plan-studio\/[^/?#]+(?:\/[^/?#]+){1,2}$/
 const WALKTHROUGH_PATTERN = /^dsh-resource:\/\/walkthrough\/[^/?#]+(?:\/[^/?#]+)?$/
 const STUDIO_KIND = 'plan-studio'
@@ -32,7 +32,7 @@ const WALKTHROUGH_KIND = 'walkthrough'
 const REVIEW_PATTERN = /^dsh-resource:\/\/plan-review\/[^/?#]+\/[^/?#]+$/
 const PREFERENCE_KEY = 'dsh.antigravity.planReviewOpen'
 const COMMENTS_PIN_KEY = 'dsh.antigravity.commentsPinned'
-const CLIENT_BUILD = 'ak17'
+const CLIENT_BUILD = 'ak18'
 // Where a pending plan review opens: `workbench` takes over the shipped preview
 // address, `builtin` leaves the stock read-only tab alone.
 let reviewMode = 'workbench'
@@ -2405,7 +2405,7 @@ function apply(ctx, config) {
 }
 
 window.__ModuleLoader__.load({
-  id: '@local/dsh-antigravity-kit',
+  id: 'dsh-plan-workbench',
   factory(require) {
     React = require('react')
     h = React.createElement

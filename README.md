@@ -143,7 +143,7 @@ git 不可见：往 `<gitdir>/info/exclude` 追加 `/.dsh-walkthrough/`。这是
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `planReviewOpen` | `workbench` | 计划待审时的打开方式：`workbench` 打开本插件工作台，`builtin` 交给 DSH 内置只读预览 |
+| `planReviewOpen` | `workbench` | **自动打开**用哪种：`workbench` 打开本插件工作台，`builtin` 交给 DSH 内置只读预览；卡片上的「打开工作台」按钮不受它影响，永远开工作台 |
 
 ## 兼容矩阵
 
@@ -186,7 +186,7 @@ node test/pack.test.mjs          # 打包契约：tarball 含 assets / locale / 
 
 客户端激活时会打印两行，宿主注册路由时会打一行（`设置 → 日志`里可见）：
 
-- `[antigravity-kit] client apply { build, slots, sidebarRight, sidebarRightTabs }` — 模块加载并进入 `apply`；`build` 是打包戳（当前 `ak18`），用来判断浏览器里跑的是不是最新代码；
+- `[antigravity-kit] client apply { build, slots, sidebarRight, sidebarRightTabs }` — 模块加载并进入 `apply`；`build` 是打包戳（当前 `ak19`），用来判断浏览器里跑的是不是最新代码；
 - `[antigravity-kit] client ready [seat…#id, …]` — 已成功注册的座席清单；若某个座席注册抛错，会先打 `[antigravity-kit] seat <name> failed` 再继续注册其余座席；
 - `[antigravity-kit] studio mounted { mode, sessionId }` — 工作台真正挂载了，`mode` 是 `review` 或 `history`；
 - `[antigravity-kit] review mode workbench` — 当前打开方式（`workbench` 打开我们的工作台，`builtin` 把内置预览的地址交给内置 tab 类型）；
@@ -355,6 +355,16 @@ node test/pack.test.mjs          # 打包契约：tarball 含 assets / locale / 
 测试：`commentsAsideClass`（两种类名）与 `pinnedOf`（`'1'`/`'0'`/`undefined`/垃圾值）共 6 条断言，外加两条「展开时有 unpin 控件、折叠时有 rail」的标记断言；五个套件全绿（comments 41、client-load、plan-history 39、walkthrough、router），build `ak15`。
 
 未验证：文档没有写明客户端插件能否收到插件行 `config`，`planReviewOpen` 是否真的随加载传入 `apply(ctx, config)` 未在真机确认；默认值 `workbench` 使行为不依赖它，面板开关是等效入口。
+### 2026-12-09 第十六轮：「打开工作台」按钮不再被打开方式偏好吞掉（ak19）
+
+现象：`planReviewOpen` 设成 `builtin` 后，点计划卡片上的「打开工作台」没有跳到工作台。
+
+原因：按钮的 `openStudio` prop 被接到 `openReview()`，而 `openReview` 先看偏好——`builtin` 分支直接开内置预览 tab 并 return，于是手动点击也走了自动打开那条路（内置 tab 常已存在，看起来像没反应）。
+
+改动：抽出 `openWorkbench()`（无条件开工作台），`openReview()` 只留给自动打开；UI 的 `openStudio` prop 改指 `openWorkbench`，且点击不改偏好。打包戳 `ak19`。
+
+测试：`client-load` 在 `builtin` 偏好下断言按钮产出 `dsh-resource://plan-studio/...`，并用 `openReviewFor`/`openWorkbenchFor` 两个测试缝隙分别断言自动打开仍是 `dsh-resource://plan-review/...`、工作台 opener 忽略偏好。
+
 ### 2026-12-09 第十四轮：loader id 跟随包名，修复改名后客户端静默失效（ak18）
 
 包名从 `@local/dsh-antigravity-kit` 改为 `dsh-plan-workbench` 后，宿主照常加载（`HEAD /antigravity-kit/mermaid.js` 返回 401 而不是 404），但客户端五处 slot 全部消失：`client.js` 里 `window.__ModuleLoader__.load({ id })` 仍用旧包名，与 `package.json` 的 name 不一致，工厂函数因此不被调用。对照证据是 profile 里唯一同形态的 `@hyzyn/dsh-codegraph`，它的 loader id 与包名完全相同。

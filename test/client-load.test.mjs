@@ -317,16 +317,24 @@ assert.ok(
 )
 assert.ok(noLocale.registrations.slots.length >= 5, 'seats still register without a locale runtime')
 
-// The declared config wins over the default: builtin mode hands the shipped
-// preview its own address instead of opening our panel.
+// The declared config wins over the default for the auto-open path: builtin mode
+// hands the shipped preview its own address. The card's button, however, always
+// lands on the workbench — a preference must not swallow an explicit click.
 const builtin = makeContext()
 factory.apply(builtin.ctx, { planReviewOpen: 'builtin' })
 assert.equal(builtin.registrations.slots.filter((entry) => entry.seat === 'sidebar.right.pane.tab').length, 2, 'the two own panes still register')
+const builtinReview = { id: 'r1', plan: '# Plan\n', approve: { label: 'Go' }, decline: { label: 'No' } }
 const builtinSeat = builtin.registrations.slots.find((entry) => entry.seat === 'conversation.plan-review.actions')
-builtinSeat.definition.inject('s1').openStudio({ id: 'r1', plan: '# Plan\n', approve: { label: 'Go' }, decline: { label: 'No' } }, 'k1')
-assert.equal(builtin.opened[0].address, 'dsh-resource://plan-review/s1/seat:k1', 'delegates to the shipped preview address')
-assert.equal(builtin.opened[0].options.params.planReview.title, 'Plan')
-assert.equal(builtin.opened[0].options.params.planReview.markdown, '# Plan\n')
+builtinSeat.definition.inject('s1').openStudio(builtinReview, 'k1')
+assert.equal(builtin.opened[0].address, 'dsh-resource://plan-studio/s1/k1', 'the button opens the workbench even in builtin mode')
+
+globalThis.__dshAkInternals.openReviewFor('s1', builtinReview, 'k1')
+assert.equal(builtin.opened[1].address, 'dsh-resource://plan-review/s1/seat:k1', 'auto-open still delegates to the shipped preview address')
+assert.equal(builtin.opened[1].options.params.planReview.title, 'Plan')
+assert.equal(builtin.opened[1].options.params.planReview.markdown, '# Plan\n')
+
+globalThis.__dshAkInternals.openWorkbenchFor('s1', builtinReview, 'k1')
+assert.equal(builtin.opened[2].address, 'dsh-resource://plan-studio/s1/k1', 'the workbench opener ignores the preference')
 
 console.info = originalInfo
 console.error = originalError

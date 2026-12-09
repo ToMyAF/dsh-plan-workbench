@@ -32,7 +32,7 @@ const WALKTHROUGH_KIND = 'walkthrough'
 const REVIEW_PATTERN = /^dsh-resource:\/\/plan-review\/[^/?#]+\/[^/?#]+$/
 const PREFERENCE_KEY = 'dsh.antigravity.planReviewOpen'
 const COMMENTS_PIN_KEY = 'dsh.antigravity.commentsPinned'
-const CLIENT_BUILD = 'ak18'
+const CLIENT_BUILD = 'ak19'
 // Where a pending plan review opens: `workbench` takes over the shipped preview
 // address, `builtin` leaves the stock read-only tab alone.
 let reviewMode = 'workbench'
@@ -42,6 +42,9 @@ const MERMAID_TIMEOUT_MS = 15000
 // Assigned by the factory, so the components below can build elements.
 let React
 let h
+
+// Filled by apply() so the Node harness can drive the two openers apart.
+const openers = { review: null, workbench: null }
 
 // -- Copy --------------------------------------------------------------------
 
@@ -1255,6 +1258,12 @@ function apply(ctx, config) {
       )
       return
     }
+    openWorkbench(sessionId, review, requestKey)
+  }
+
+  // The card's own button always lands on the workbench: the auto-open
+  // preference decides what opens by itself, never what an explicit click does.
+  function openWorkbench(sessionId, review, requestKey) {
     openStudio(sessionId, encodeURIComponent(String(requestKey)), {
       sessionId: String(sessionId),
       requestKey,
@@ -1266,6 +1275,9 @@ function apply(ctx, config) {
       declineLabel: review.decline !== undefined ? review.decline.label : '',
     })
   }
+
+  openers.review = openReview
+  openers.workbench = openWorkbench
 
   const styleId = `${STUDIO_ID}/style`
   const style = document.createElement('style')
@@ -2287,7 +2299,7 @@ function apply(ctx, config) {
       locale: NS,
       inject: (sessionId) => ({
         sessionId,
-        openStudio: (review, requestKey) => openReview(sessionId, review, requestKey),
+        openStudio: (review, requestKey) => openWorkbench(sessionId, review, requestKey),
       }),
     }),
     ReviewActions,
@@ -2446,6 +2458,8 @@ globalThis.__dshAkInternals = {
   planReviewKeyOf,
   planReviewSessionOf,
   headingOf,
+  openReviewFor: (sessionId, review, requestKey) => openers.review(sessionId, review, requestKey),
+  openWorkbenchFor: (sessionId, review, requestKey) => openers.workbench(sessionId, review, requestKey),
   reviewPattern: REVIEW_PATTERN,
   toBlocks,
   inlineRuns,
